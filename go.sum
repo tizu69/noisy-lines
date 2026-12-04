@@ -1,0 +1,4 @@
+github.com/dolmen-go/kittyimg v1.0.0 h1:2XWEaN7q9ProP4snh3PEyXisVgFJEm6aeIBUkVSTLRA=
+github.com/dolmen-go/kittyimg v1.0.0/go.mod h1:2vk7ATPVcI7uW4Sh6PrSQvtO+Czmq8509xcg/y8Osd0=
+golang.org/x/image v0.48.0 h1:1AvuPcuoOTJpA7s4VZ5umrb90T3So0rkB/bSGmxkxik=
+golang.org/x/image v0.48.0/go.mod h1:mmtg64iqJKGqEgy+r13dfybl85tmxUd2lMnmaiSdWYY=
