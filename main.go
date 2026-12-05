@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 
+	"g.tizu.dev/noisy-lines/noisylines"
 	"github.com/dolmen-go/kittyimg"
 	"golang.org/x/image/draw"
 )
@@ -21,7 +22,7 @@ func main() {
 	o := flag.String("o", "./noisy-lines.png", "Output file")
 	size := flag.Int("size", 32, "Size of the resulting image")
 	strokes := flag.Int("strokes", 100, "Number of strokes")
-	mode := flag.String("mode", string(LineModeLines), "Mode (lines, curves, hatch, scribble, noise)")
+	mode := flag.String("mode", string(noisylines.LineModeLines), "Mode (lines, curves, hatch, scribble, noise)")
 	angle := flag.Float64("angle", 0, "Angle of lines in degrees")
 	gradientSteps := flag.Int("gradient-steps", 5, "Number of steps in the gradient")
 	seed := flag.Int("seed", 0, "Seed for the random number generator (0 = random)")
@@ -40,7 +41,7 @@ func main() {
 	if *strokes < 0 {
 		log.Fatal("Strokes must be at least 0")
 	}
-	if !LineMode(*mode).Valid() {
+	if !noisylines.LineMode(*mode).Valid() {
 		log.Fatal("Invalid mode, must be one of: lines, curves, hatch, scribble, noise")
 	}
 	if *gradientSteps < 1 {
@@ -56,17 +57,17 @@ func main() {
 		}
 	}
 
-	options := DrawOptions{
+	options := noisylines.DrawOptions{
 		Size:          *size,
 		Strokes:       *strokes,
-		Mode:          LineMode(*mode),
+		Mode:          noisylines.LineMode(*mode),
 		Angle:         *angle,
 		Colors:        parsedColors,
 		GradientSteps: *gradientSteps,
 		Random:        rand.New(rand.NewSource(int64(*seed))),
 	}
 
-	img, err := Draw(options)
+	img, err := noisylines.Draw(options)
 	if err != nil {
 		log.Fatal(err)
 	}
