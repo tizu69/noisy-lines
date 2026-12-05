@@ -79,16 +79,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	preview := image.NewRGBA(image.Rect(0, 0, *size*61, *size*30))
-	draw.NearestNeighbor.Scale(preview, image.Rect(0, 0, *size*30, *size*30), img, img.Bounds(), draw.Over, nil)
-	for x := range 3 {
-		for y := range 3 {
-			startX := *size*10*x - 1 + *size*31
-			startY := *size*10*y - 1
-			draw.NearestNeighbor.Scale(preview, image.Rect(startX, startY, startX+*size*10, startY+*size*10), img, img.Bounds(), draw.Over, nil)
-		}
-	}
-	kittyimg.Fprintln(os.Stdout, preview)
+	renderPreview(*size, img)
 }
 
 // what the hell.
@@ -113,4 +104,28 @@ func parseColor(value string) (color.RGBA, error) {
 		return color.RGBA{}, fmt.Errorf("invalid color: %q", value)
 	}
 	return color.RGBA{R: uint8(red), G: uint8(green), B: uint8(blue), A: 255}, nil
+}
+
+func renderPreview(size int, img image.Image) {
+	const targetTile = 320 // preview tile size in px; 32px image => 10x upscale
+	scale := targetTile / size
+	tile := size * scale
+	var scaler draw.Scaler = draw.NearestNeighbor
+	if scale == 0 {
+		tile = targetTile
+		scaler = draw.CatmullRom
+	}
+	gap := max(1, tile/10)
+
+	preview := image.NewRGBA(image.Rect(0, 0, tile*6+gap, tile*3))
+	scaler.Scale(preview, image.Rect(0, 0, tile*3, tile*3), img, img.Bounds(), draw.Over, nil)
+	for x := range 3 {
+		for y := range 3 {
+			startX := tile*3 + gap + tile*x
+			startY := tile * y
+			scaler.Scale(preview, image.Rect(startX, startY, startX+tile, startY+tile),
+				img, img.Bounds(), draw.Over, nil)
+		}
+	}
+	kittyimg.Fprintln(os.Stdout, preview)
 }
