@@ -36,9 +36,20 @@ type DrawOptions struct {
 	Random        *rand.Rand
 }
 
+const referenceSize = 32
+
+func effectiveStrokes(strokes, size int, mode LineMode) int {
+	ratio := float64(size) / referenceSize
+	if mode == LineModeScribble || mode == LineModeNoise {
+		ratio *= ratio // scale with area to preserve density
+	}
+	return max(0, int(math.Round(float64(strokes)*ratio)))
+}
+
 func Draw(o DrawOptions) (*image.RGBA, error) {
 	levels := make([]uint8, o.Size*o.Size)
 	ramp := createColorRamp(o.Colors, o.GradientSteps)
+	strokes := effectiveStrokes(o.Strokes, o.Size, o.Mode)
 	angle := o.Angle * math.Pi / 180
 	dx, dy := math.Cos(angle), math.Sin(angle)
 
@@ -54,7 +65,7 @@ func Draw(o DrawOptions) (*image.RGBA, error) {
 
 	switch o.Mode {
 	case LineModeNoise:
-		for i := 0; i < o.Strokes*20; i++ {
+		for range strokes * 20 {
 			amount := 1
 			if o.Random.Float64() >= 0.85 {
 				amount = -1
@@ -62,11 +73,11 @@ func Draw(o DrawOptions) (*image.RGBA, error) {
 			plot(o.Random.Float64()*float64(o.Size), o.Random.Float64()*float64(o.Size), amount)
 		}
 	case LineModeScribble:
-		for i := 0; i < o.Strokes; i++ {
+		for range strokes {
 			drawScribbleStroke(plot, o.Random, o.Size)
 		}
 	default:
-		for i := 0; i < o.Strokes; i++ {
+		for i := range strokes {
 			switch {
 			case o.Mode == LineModeCurves:
 				drawStroke(dx, dy, true)
@@ -92,6 +103,7 @@ func drawLineStroke(
 	dx, dy float64,
 	curved bool,
 ) {
+	scale := float64(size) / referenceSize
 	perpendicularX, perpendicularY := -dy, dx
 	lane := random.Float64() * float64(size)
 	start := random.Float64() * float64(size)
@@ -102,7 +114,8 @@ func drawLineStroke(
 		fullSweepChance = 0.4
 	}
 	isFullSweep := random.Float64() < fullSweepChance
-	length := 5 + random.Intn(30)
+	length := int(math.Round(float64(5+random.Intn(30)) * scale))
+	length = max(1, length)
 	if isFullSweep {
 		length = size
 	}
@@ -115,11 +128,11 @@ func drawLineStroke(
 		amount = -1
 	}
 	frequency := 2 * math.Pi * float64(1+random.Intn(3)) / float64(size)
-	amplitude := 1 + random.Float64()*3
+	amplitude := (1 + random.Float64()*3) * scale
 	phase := random.Float64() * 2 * math.Pi
 	drift := 0.0
 
-	for step := 0; step < length; step++ {
+	for step := range length {
 		if !curved && !isFullSweep && random.Float64() < 0.07 {
 			if random.Float64() < 0.5 {
 				drift--
@@ -134,7 +147,7 @@ func drawLineStroke(
 		if shouldSkip(random, step, length) {
 			continue
 		}
-		for width := 0; width < thickness; width++ {
+		for width := range thickness {
 			plot(
 				startX+dx*float64(step)+perpendicularX*(offset+float64(width)),
 				startY+dy*float64(step)+perpendicularY*(offset+float64(width)),
@@ -145,9 +158,11 @@ func drawLineStroke(
 }
 
 func drawScribbleStroke(plot func(float64, float64, int), random *rand.Rand, size int) {
+	scale := float64(size) / referenceSize
 	x, y := random.Float64()*float64(size), random.Float64()*float64(size)
 	angle := random.Float64() * 2 * math.Pi
-	length := 10 + random.Intn(30)
+	length := int(math.Round(float64(10+random.Intn(30)) * scale))
+	length = max(1, length)
 	amount := 1
 	if random.Float64() >= 0.85 {
 		amount = -1
@@ -155,7 +170,7 @@ func drawScribbleStroke(plot func(float64, float64, int), random *rand.Rand, siz
 	previousPixel := image.Point{}
 	havePreviousPixel := false
 
-	for step := 0; step < length; step++ {
+	for step := range length {
 		angle += (random.Float64() - 0.5) * 1.1
 		x += math.Cos(angle)
 		y += math.Sin(angle)
