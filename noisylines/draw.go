@@ -40,7 +40,7 @@ const referenceSize = 32
 
 func effectiveStrokes(strokes, size int, mode LineMode) int {
 	ratio := float64(size) / referenceSize
-	if mode == LineModeScribble || mode == LineModeNoise {
+	if mode == LineModeNoise {
 		ratio *= ratio // scale with area to preserve density
 	}
 	return max(0, int(math.Round(float64(strokes)*ratio)))
