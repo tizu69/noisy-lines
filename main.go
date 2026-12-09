@@ -48,12 +48,11 @@ func main() {
 		log.Fatal("Gradient steps must be at least 1")
 	}
 
-	parsedColors := make([]color.RGBA, len(colors))
+	parsedColors := make([]noisylines.Color, len(colors))
 	var err error
 	for i, c := range colors {
-		parsedColors[i], err = parseColor(c)
-		if err != nil {
-			log.Fatalf("Invalid color: %s", c)
+		if err := parsedColors[i].UnmarshalText([]byte(c)); err != nil {
+			log.Fatalf("Invalid color: %v", err)
 		}
 	}
 

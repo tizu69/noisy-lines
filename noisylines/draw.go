@@ -31,7 +31,7 @@ type DrawOptions struct {
 	Strokes       int
 	Mode          LineMode
 	Angle         float64
-	Colors        []color.RGBA
+	Colors        []Color
 	GradientSteps int
 	Random        *rand.Rand
 }
@@ -91,7 +91,9 @@ func Draw(o DrawOptions) (*image.RGBA, error) {
 
 	output := image.NewRGBA(image.Rect(0, 0, o.Size, o.Size))
 	for i, l := range levels {
-		output.SetRGBA(i%o.Size, i/o.Size, ramp[l])
+		output.SetRGBA(i%o.Size, i/o.Size, color.RGBA{
+			R: ramp[l].R, G: ramp[l].G, B: ramp[l].B, A: ramp[l].A,
+		})
 	}
 	return output, nil
 }
@@ -188,19 +190,19 @@ func shouldSkip(random *rand.Rand, step, length int) bool {
 	return random.Float64() < 0.08+0.45*float64(step)/float64(length)
 }
 
-func createColorRamp(colors []color.RGBA, steps int) []color.RGBA {
+func createColorRamp(colors []Color, steps int) []Color {
 	if len(colors) == 1 {
-		ramp := make([]color.RGBA, steps)
+		ramp := make([]Color, steps)
 		for i := range ramp {
 			ramp[i] = colors[0]
 		}
 		return ramp
 	}
 	if steps == 1 {
-		return []color.RGBA{colors[0]}
+		return []Color{colors[0]}
 	}
 
-	ramp := make([]color.RGBA, steps)
+	ramp := make([]Color, steps)
 	for i := range ramp {
 		position := float64(i) / float64(steps-1) * float64(len(colors)-1)
 		segment := min(int(position), len(colors)-2)
@@ -210,9 +212,9 @@ func createColorRamp(colors []color.RGBA, steps int) []color.RGBA {
 	return ramp
 }
 
-func mix(first, second color.RGBA, amount float64) color.RGBA {
+func mix(first, second Color, amount float64) Color {
 	mixChannel := func(a, b uint8) uint8 { return uint8(math.Round(float64(a) + float64(int(b)-int(a))*amount)) }
-	return color.RGBA{
+	return Color{
 		R: mixChannel(first.R, second.R),
 		G: mixChannel(first.G, second.G),
 		B: mixChannel(first.B, second.B),
