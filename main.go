@@ -3,15 +3,11 @@ package main
 import (
 	"bytes"
 	"flag"
-	"fmt"
 	"image"
-	"image/color"
 	"image/png"
 	"log"
 	"math/rand"
 	"os"
-	"strconv"
-	"strings"
 
 	"g.tizu.dev/noisy-lines/noisylines"
 	"github.com/dolmen-go/kittyimg"
@@ -80,30 +76,6 @@ func main() {
 	}
 
 	renderPreview(*size, img)
-}
-
-// what the hell.
-func parseColor(value string) (color.RGBA, error) {
-	hex := strings.TrimPrefix(strings.TrimSpace(value), "#")
-	if len(hex) == 3 {
-		hex = string([]byte{hex[0], hex[0], hex[1], hex[1], hex[2], hex[2]})
-	}
-	if len(hex) != 6 {
-		return color.RGBA{}, fmt.Errorf("invalid color: %q", value)
-	}
-	red, err := strconv.ParseUint(hex[0:2], 16, 8)
-	if err != nil {
-		return color.RGBA{}, fmt.Errorf("invalid color: %q", value)
-	}
-	green, err := strconv.ParseUint(hex[2:4], 16, 8)
-	if err != nil {
-		return color.RGBA{}, fmt.Errorf("invalid color: %q", value)
-	}
-	blue, err := strconv.ParseUint(hex[4:6], 16, 8)
-	if err != nil {
-		return color.RGBA{}, fmt.Errorf("invalid color: %q", value)
-	}
-	return color.RGBA{R: uint8(red), G: uint8(green), B: uint8(blue), A: 255}, nil
 }
 
 func renderPreview(size int, img image.Image) {
