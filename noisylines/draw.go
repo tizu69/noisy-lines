@@ -47,6 +47,7 @@ func effectiveStrokes(strokes, size int, mode LineMode) int {
 }
 
 func Draw(o DrawOptions) (*image.RGBA, error) {
+	o.Colors = deriveColors(o)
 	levels := make([]uint8, o.Size*o.Size)
 	ramp := createColorRamp(o.Colors, o.GradientSteps)
 	strokes := effectiveStrokes(o.Strokes, o.Size, o.Mode)
@@ -232,4 +233,29 @@ func wrap(value, size int) int {
 
 func clamp(value, minimum, maximum int) int {
 	return max(minimum, min(maximum, value))
+}
+
+func deriveColors(o DrawOptions) []Color {
+	switch l := len(o.Colors); l {
+	case 0:
+		return []Color{{R: 0, G: 0, B: 0, A: 255}, {R: 255, G: 255, B: 255, A: 255}}
+	case 1:
+		first := o.Colors[0]
+		brightness := (0.299*float64(first.R) + 0.587*float64(first.G) + 0.114*float64(first.B)) / 255.0
+		if brightness > 0.5 {
+			return []Color{first, {
+				R: uint8(float64(first.R) * 0.8),
+				G: uint8(float64(first.G) * 0.8),
+				B: uint8(float64(first.B) * 0.8), A: 255,
+			}}
+		}
+		return []Color{first, {
+			R: uint8(float64(first.R) * 1.2),
+			G: uint8(float64(first.G) * 1.2),
+			B: uint8(float64(first.B) * 1.2), A: 255,
+		}}
+
+	default:
+		return o.Colors
+	}
 }
